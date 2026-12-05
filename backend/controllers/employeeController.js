@@ -168,13 +168,57 @@ const deleteEmployee = async (request, response, next) => {
     }
 }
 
+const searchEmployees = async (request, response, next) => {
+    try {
+        const { department, position } = request.query
 
+        const filters = {
+            user: request.user.id
+        }
 
+        const escapeRegex = (value) =>
+            value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 
-
-module.exports = {  createEmployee, 
-                    getAllEmployees,
-                    getEmployeeById, 
-                    updateEmployee,
-                    deleteEmployee 
+        for (const [field, value] of Object.entries({
+            department,
+            position
+        })) {
+            if (value !== undefined) {
+                if (
+                    typeof value !== "string" ||
+                    !value.trim() ||
+                    value.length > 100
+                ) {
+                    return response.status(400).json({
+                        message: `Invalid ${field} search value`
+                    })
                 }
+
+                filters[field] = {
+                    $regex: escapeRegex(value.trim()),
+                    $options: "i"
+                }
+            }
+        }
+
+        const employees = await Employee.find(filters)
+
+        return response.status(200).json({
+            employees
+        })
+
+    } catch (error) {
+        next(error)
+    }
+}
+
+
+
+module.exports = {
+    createEmployee,
+    getAllEmployees,
+    getEmployeeById,
+    updateEmployee,
+    deleteEmployee,
+    searchEmployees
+}

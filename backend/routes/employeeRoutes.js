@@ -8,8 +8,10 @@ const {
     getAllEmployees,
     getEmployeeById,
     updateEmployee,
-    deleteEmployee
+    deleteEmployee,
+    searchEmployees
 } = require("../controllers/employeeController")
+
 
 const validateEmployee = [
     body("first_name")
@@ -110,8 +112,9 @@ const validateEmployeeUpdate = [
     }
 ]
 
-router.post("/employees", protect, validateEmployee ,createEmployee)
+router.post("/employees", protect, validateEmployee, createEmployee)
 router.get("/employees", protect, getAllEmployees)
+router.get("/employees/search", protect, searchEmployees)
 router.get("/employees/:eid", protect, getEmployeeById)
 router.put("/employees/:eid", protect, validateEmployeeUpdate, updateEmployee)
 router.delete("/employees", protect, deleteEmployee)
