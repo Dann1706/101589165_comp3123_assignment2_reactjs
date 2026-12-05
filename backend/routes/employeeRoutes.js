@@ -2,7 +2,7 @@ const { body, validationResult } = require("express-validator")
 const express = require("express")
 const router = express.Router()
 const protect = require("../middleware/authMiddleware")
-
+const upload = require("../middleware/uploadMiddleware")
 const {
     createEmployee,
     getAllEmployees,
@@ -11,7 +11,9 @@ const {
     deleteEmployee,
     searchEmployees
 } = require("../controllers/employeeController")
-
+const validateImage = require("../middleware/validateImage")
+const checkEmployeeOwnership = require("../middleware/checkEmployeeOwnership")
+const fs = require("fs/promises")
 
 const validateEmployee = [
     body("first_name")
@@ -46,16 +48,26 @@ const validateEmployee = [
         .notEmpty()
         .withMessage("Department is required"),
 
-    (request, response, next) => {
-        const errors = validationResult(request)
+    async (request, response, next) => {
+    const errors = validationResult(request)
 
-        if (!errors.isEmpty()) {
-            return response.status(400).json({
-                errors: errors.array()
-            })
+    if (!errors.isEmpty()) {
+        if (request.file?.path) {
+            try {
+                await fs.unlink(request.file.path)
+            } catch (error) {
+                if (error.code !== "ENOENT") {
+                    console.error("Upload cleanup failed")
+                }
+            }
         }
 
-        next()
+        return response.status(400).json({
+            errors: errors.array()
+        })
+    }
+
+    next()
     }
 ]
 
@@ -99,24 +111,49 @@ const validateEmployeeUpdate = [
         .notEmpty()
         .withMessage("Department cannot be empty"),
 
-    (request, response, next) => {
-        const errors = validationResult(request)
+    async (request, response, next) => {
+    const errors = validationResult(request)
 
-        if (!errors.isEmpty()) {
-            return response.status(400).json({
-                errors: errors.array()
-            })
+    if (!errors.isEmpty()) {
+        if (request.file?.path) {
+            try {
+                await fs.unlink(request.file.path)
+            } catch (error) {
+                if (error.code !== "ENOENT") {
+                    console.error("Upload cleanup failed")
+                }
+            }
         }
 
-        next()
+        return response.status(400).json({
+            errors: errors.array()
+        })
+    }
+
+    next()
     }
 ]
 
-router.post("/employees", protect, validateEmployee, createEmployee)
+router.post(
+    "/employees",
+    protect,
+    upload.single("profile_picture"),
+    validateImage,
+    validateEmployee,
+    createEmployee
+)
 router.get("/employees", protect, getAllEmployees)
 router.get("/employees/search", protect, searchEmployees)
 router.get("/employees/:eid", protect, getEmployeeById)
-router.put("/employees/:eid", protect, validateEmployeeUpdate, updateEmployee)
+router.put(
+    "/employees/:eid",
+    protect,
+    checkEmployeeOwnership,
+    upload.single("profile_picture"),
+    validateImage,
+    validateEmployeeUpdate,
+    updateEmployee
+)
 router.delete("/employees", protect, deleteEmployee)
 
 module.exports = router

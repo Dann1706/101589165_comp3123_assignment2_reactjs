@@ -1,6 +1,8 @@
 const { model } = require("mongoose")
 const Employee = require("../models/Employee")
 const mongoose = require("mongoose")
+const fs = require("fs/promises")
+const path = require("path")
 
 const createEmployee = async (request, response, next) => {
     try{
@@ -22,6 +24,9 @@ const createEmployee = async (request, response, next) => {
             salary,
             date_of_joining,
             department,
+            profile_picture: request.file
+                ? `/uploads/${request.file.filename}`
+                : null,
             user: request.user.id
         })
 
@@ -35,6 +40,28 @@ const createEmployee = async (request, response, next) => {
     }
 }
 
+const deleteProfilePicture = async (picturePath) => {
+    if (!picturePath) return
+
+    if (!/^\/uploads\/[a-f0-9-]{36}\.(jpg|png|webp)$/i.test(picturePath)) {
+        return
+    }
+
+    try {
+        const filePath = path.join(
+            __dirname,
+            "../uploads",
+            path.basename(picturePath)
+        )
+
+        await fs.unlink(filePath)
+
+    } catch (error) {
+        if (error.code !== "ENOENT") {
+            console.error("Profile picture cleanup failed")
+        }
+    }
+}
 
 const getAllEmployees = async (request,response, next) => {
     try{
@@ -82,16 +109,9 @@ const getEmployeeById = async (request, response, next) => {
     }
 }
 
-
-const updateEmployee = async (request,response,next) => {
-    try{
+const updateEmployee = async (request, response, next) => {
+    try {
         const { eid } = request.params
-
-        if(!mongoose.isValidObjectId(eid)){
-            return response.status(400).json({
-                message : "Invalid employee ID"
-            })
-        }
 
         const allowedFields = [
             "first_name",
@@ -100,45 +120,57 @@ const updateEmployee = async (request,response,next) => {
             "position",
             "salary",
             "date_of_joining",
-            "department"        
+            "department"
         ]
 
         const updates = {}
+        const body = request.body || {}
 
-        for (const field of allowedFields){
-            if (Object.prototype.hasOwnProperty.call(request.body, field)){
-                updates[field] = request.body[field]
+        for (const field of allowedFields) {
+            if (Object.prototype.hasOwnProperty.call(body, field)) {
+                updates[field] = body[field]
             }
         }
 
-        if (Object.keys(updates).length === 0 ){
+        if (request.file) {
+            updates.profile_picture = `/uploads/${request.file.filename}`
+        }
+
+        if (Object.keys(updates).length === 0) {
             return response.status(400).json({
-                message : "No valid fields provided for update"
+                message: "No valid fields provided for update"
             })
         }
 
         const employee = await Employee.findOneAndUpdate(
-            { _id: eid, user: request.user.id},
-            { $set: updates},
-            { new: true, runValidators: true}
+            { _id: eid, user: request.user.id },
+            { $set: updates },
+            { new: true, runValidators: true }
         )
 
-        if (!employee){
-            return response.status(404).json({
-                message : "Employee not found"
-            })
+        if (!employee) {
+            const error = new Error("Employee not found")
+            error.status = 404
+            return next(error)
+        }
+
+        if (request.file) {
+            request.file = undefined
+
+            await deleteProfilePicture(
+                request.employee.profile_picture
+            )
         }
 
         return response.status(200).json({
-            message : "Employee updated successfully",
+            message: "Employee updated successfully",
             employee
         })
 
-    } catch(error){
+    } catch (error) {
         next(error)
     }
 }
-
 
 const deleteEmployee = async (request, response, next) => {
     try {
@@ -161,8 +193,9 @@ const deleteEmployee = async (request, response, next) => {
             })
         }
 
+        await deleteProfilePicture(employee.profile_picture)
         return response.status(204).send()
-
+       
     } catch (error) {
         next(error)
     }

@@ -12,8 +12,21 @@ const rateLimit = require("express-rate-limit")
 const errorHandler = require("./middleware/errorMiddleware")
 const morgan = require("morgan")
 const logger = require("./config/logger")
+const path = require("path")
+const cors = require("cors")
 
 app.use(helmet())
+
+
+app.use(cors({
+    origin: process.env.CORS_ORIGIN,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}))
+
+app.use("/uploads", helmet.crossOriginResourcePolicy({
+    policy: "cross-origin"
+}), express.static(path.join(__dirname, "uploads")))
 
 const apiLimiter = rateLimit({
     windowMs : 15 * 60 * 1000,

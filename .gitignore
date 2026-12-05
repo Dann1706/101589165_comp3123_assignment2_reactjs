@@ -8,3 +8,6 @@ logs/
 uploads/*
 !uploads/.gitkeep
 assignment1_screenshots/
+
+backend/uploads/*
+!backend/uploads/.gitkeep
