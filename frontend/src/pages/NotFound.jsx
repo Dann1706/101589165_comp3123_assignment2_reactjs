@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Container, Typography, Button, Stack } from "@mui/material";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-
+import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineOutlined";
 export default function NotFound() {
     return (
         <Container maxWidth="sm">
