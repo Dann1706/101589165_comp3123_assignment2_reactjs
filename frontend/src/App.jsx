@@ -5,29 +5,15 @@ import {
     Navigate,
 } from "react-router-dom";
 
-import { Typography, Container } from "@mui/material";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
+
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-
-function Dashboard() {
-    const { user, logout } = useAuth();
-
-    return (
-        <Container sx={{ py: 5 }}>
-            <Typography variant="h4">
-                Employee Dashboard
-            </Typography>
-
-            <Typography sx={{ my: 2 }}>
-                Welcome, {user?.username || "User"}!
-            </Typography>
-
-            <button onClick={logout}>Logout</button>
-        </Container>
-    );
-}
+import EmployeeList from "./pages/EmployeeList";
+import AddEmployee from "./pages/AddEmployee";
+import EditEmployee from "./pages/EditEmployee";
+import EmployeeDetails from "./pages/EmployeeDetails";
 
 export default function App() {
     return (
@@ -45,7 +31,22 @@ export default function App() {
                     <Route element={<ProtectedRoute />}>
                         <Route
                             path="/employees"
-                            element={<Dashboard />}
+                            element={<EmployeeList />}
+                        />
+
+                        <Route
+                            path="/employees/add"
+                            element={<AddEmployee />}
+                        />
+
+                        <Route
+                            path="/employees/:id"
+                            element={<EmployeeDetails />}
+                        />
+
+                        <Route
+                            path="/employees/:id/edit"
+                            element={<EditEmployee />}
                         />
                     </Route>
 
