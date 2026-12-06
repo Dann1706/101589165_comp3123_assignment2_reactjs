@@ -1,0 +1,358 @@
+{
+  "info": {
+    "_postman_id": "672d0618-bd8c-41c9-ac4d-e8805e19d1dd",
+    "name": "Profile Picture Upload",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58744210",
+    "_collection_link": "https://go.postman.co/collection/58744210-672d0618-bd8c-41c9-ac4d-e8805e19d1dd?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Create Employee with Profile Picture",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "first_name",
+              "value": "Olivia",
+              "type": "text"
+            },
+            {
+              "key": "last_name",
+              "value": "Brown",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "olivia.brown@example.com",
+              "type": "text"
+            },
+            {
+              "key": "position",
+              "value": "UI Designer",
+              "type": "text"
+            },
+            {
+              "key": "salary",
+              "value": "65000",
+              "type": "text"
+            },
+            {
+              "key": "date_of_joining",
+              "value": "2026-12-05",
+              "type": "text"
+            },
+            {
+              "key": "department",
+              "value": "Design",
+              "type": "text"
+            },
+            {
+              "key": "profile_picture",
+              "type": "file",
+              "src": [
+                "/private/var/folders/hf/9ptjjhgd61g3bhvn2j016jh00000gn/T/TemporaryItems/com.apple.Photos.NSItemProvider/uuid=136B3938-6D27-42F7-BAB2-2EC4D792437F&code=001&library=1&type=1&mode=1&loc=true&cap=true.jpeg/IMG_1286.jpeg"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Employee Profile Picture",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "profile_picture",
+              "type": "file",
+              "src": [
+                "/private/var/folders/hf/9ptjjhgd61g3bhvn2j016jh00000gn/T/TemporaryItems/com.apple.Photos.NSItemProvider/uuid=BF837971-7588-491D-9E44-3164899B7076&code=001&library=1&type=1&mode=1&loc=true&cap=true.jpeg/IMG_4851.jpeg"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees/6b148908a7c8854676c10f42",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees",
+            "6b148908a7c8854676c10f42"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reject Invalid File Type",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "profile_picture",
+              "type": "file",
+              "src": [
+                "/Users/alvarez/Downloads/COMP3095_ICE2_101589165_Alvarez.pdf"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees/6b148908a7c8854676c10f42",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees",
+            "6b148908a7c8854676c10f42"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reject Oversized Profile Picture",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "profile_picture",
+              "type": "file",
+              "src": [
+                "/Users/alvarez/Desktop/oversized-test.jpg"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees/6b148908a7c8854676c10f42",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees",
+            "6b148908a7c8854676c10f42"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reject Fake Image",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "profile_picture",
+              "type": "file",
+              "src": [
+                "/Users/alvarez/Desktop/fake-image.jpg"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees/6b148908a7c8854676c10f42",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees",
+            "6b148908a7c8854676c10f42"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reject Image with Invalid Employee Data",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "profile_picture",
+              "type": "file",
+              "src": [
+                "/private/var/folders/hf/9ptjjhgd61g3bhvn2j016jh00000gn/T/TemporaryItems/com.apple.Photos.NSItemProvider/uuid=FF108F81-B47F-4DC6-9429-1993513E1F8F&code=001&library=1&type=1&mode=1&loc=true&cap=true.jpeg/IMG_2953.jpeg"
+              ]
+            },
+            {
+              "key": "salary",
+              "value": "-3000",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees/6b148908a7c8854676c10f42",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees",
+            "6b148908a7c8854676c10f42"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Employee with Profile Picture",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/v1/emp/employees?eid=6b148908a7c8854676c10f42",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "v1",
+            "emp",
+            "employees"
+          ],
+          "query": [
+            {
+              "key": "eid",
+              "value": "6b148908a7c8854676c10f42"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
