@@ -14,6 +14,7 @@ import EmployeeList from "./pages/EmployeeList";
 import AddEmployee from "./pages/AddEmployee";
 import EditEmployee from "./pages/EditEmployee";
 import EmployeeDetails from "./pages/EmployeeDetails";
+import NotFound from "./pages/NotFound";
 
 export default function App() {
     return (
@@ -50,10 +51,8 @@ export default function App() {
                         />
                     </Route>
 
-                    <Route
-                        path="*"
-                        element={<Navigate to="/" replace />}
-                    />
+                    <Route path="*" element={<NotFound />} />
+                    
                 </Routes>
             </AuthProvider>
         </BrowserRouter>

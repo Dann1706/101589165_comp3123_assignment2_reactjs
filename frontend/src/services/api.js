@@ -27,6 +27,11 @@ api.interceptors.response.use(
             window.location.replace("/login");
         }
 
+        if (error.response?.status === 429) {
+            error.response.data = {
+                message: "Too many requests. Please wait a few minutes and try again.",
+            };
+        }
         return Promise.reject(error);
     }
 );
